@@ -1,0 +1,6 @@
+{
+  "name": "KRISHI RAKSHAK AI",
+  "description": "Protecting Crops, Empowering Farmers. AI pest and disease detection, weather risk warnings, soil health guidance, and offline crop reports for farmers in Bihar.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
