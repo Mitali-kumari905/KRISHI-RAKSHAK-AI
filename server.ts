@@ -1,5 +1,6 @@
 import "dotenv/config";
-import express, { Request, Response } from "express";
+import express from "express";
+import type { Request, Response } from "express";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -9,7 +10,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const IS_PROD = process.env.NODE_ENV === "production";
+const DIST_DIR = path.resolve(__dirname, "dist");
+const IS_PROD =
+  process.env.NODE_ENV === "production" ||
+  (process.env.NODE_ENV !== "development" && fs.existsSync(path.join(DIST_DIR, "index.html")));
 
 const VALID_CROPS = ["Rice", "Wheat", "Maize", "Potato", "Tomato", "Mustard"] as const;
 type CropName = (typeof VALID_CROPS)[number];
@@ -946,10 +950,9 @@ Carefully examine the photograph. First check if it clearly shows a crop plant, 
   });
 
   if (IS_PROD) {
-    const distDir = path.resolve(__dirname, "dist");
-    app.use(express.static(distDir));
+    app.use(express.static(DIST_DIR));
     app.use((_req, res) => {
-      const indexFile = path.join(distDir, "index.html");
+      const indexFile = path.join(DIST_DIR, "index.html");
       if (fs.existsSync(indexFile)) {
         res.sendFile(indexFile);
       } else {
@@ -966,8 +969,11 @@ Carefully examine the photograph. First check if it clearly shows a crop plant, 
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`KRISHI RAKSHAK AI running at http://0.0.0.0:${PORT}`);
+    console.log(`KRISHI RAKSHAK AI running at http://0.0.0.0:${PORT} (mode: ${IS_PROD ? "production" : "development"})`);
   });
 }
 
-createApp();
+createApp().catch((err) => {
+  console.error("Failed to start KRISHI RAKSHAK AI server:", err);
+  process.exit(1);
+});
